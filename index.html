@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FiberHelper 144</title>
+<style>
+:root{--bg:#101317;--card:#1b2028;--text:#f4f4f5;--muted:#a1a1aa}
+*{box-sizing:border-box}
+body{font-family:Arial,system-ui,sans-serif;background:var(--bg);color:var(--text);max-width:680px;margin:auto;padding:18px}
+h1{margin:6px 0 14px}
+label{display:block;color:var(--muted);margin:14px 0 6px}
+input,select{width:100%;padding:14px;font-size:20px;border-radius:12px;border:1px solid #333;background:#0b0f14;color:#fff}
+.card{margin-top:18px;background:var(--card);padding:18px;border-radius:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big{font-size:28px;font-weight:700}
+.small{color:var(--muted);font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:9px 12px;border-radius:999px;background:#0b0f14;margin:4px 0}
+.dot{width:22px;height:22px;border-radius:50%;display:inline-block;border:1px solid rgba(255,255,255,.45)}
+.table{margin-top:12px}
+.line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #2a313d}
+.active{background:#263142;border-radius:8px;padding-left:8px;padding-right:8px}
+</style>
+</head>
+<body>
+<h1>FiberHelper 144</h1>
+
+<label>Värijärjestys</label>
+<select id="profile" onchange="calc()">
+  <option value="fin2012">Fin2012</option>
+  <option value="tia">ANSI/TIA 598-C</option>
+  <option value="din">DIN/VDE 0888</option>
+</select>
+
+<label>Kuitunumero</label>
+<input id="fiber" type="number" min="1" max="144" placeholder="Syötä kuitunumero (1–144)" oninput="calc()">
+
+<div class="card" id="out">Syötä kuitunumero.</div>
+
+<script>
+const profiles={
+ fin2012:{name:"Fin2012",colors:[
+   ["sininen","SI","#2563eb"],["valkoinen","VA","#f8fafc"],["keltainen","KE","#facc15"],
+   ["vihreä","VI","#22c55e"],["harmaa","HA","#9ca3af"],["oranssi","OR","#f97316"],
+   ["ruskea","RU","#92400e"],["turkoosi","TU","#06b6d4"],["musta","MU","#020617"],
+   ["violetti","VT","#8b5cf6"],["vaaleanpunainen","VP","#f9a8d4"],["punainen","PU","#ef4444"]
+ ]},
+ tia:{name:"ANSI/TIA 598-C",colors:[
+   ["sininen","SI","#2563eb"],["oranssi","OR","#f97316"],["vihreä","VI","#22c55e"],
+   ["ruskea","RU","#92400e"],["harmaa","HA","#9ca3af"],["valkoinen","VA","#f8fafc"],
+   ["punainen","PU","#ef4444"],["musta","MU","#020617"],["keltainen","KE","#facc15"],
+   ["violetti","VT","#8b5cf6"],["vaaleanpunainen","VP","#f9a8d4"],["turkoosi","TU","#06b6d4"]
+ ]},
+ din:{name:"DIN/VDE 0888",colors:[
+   ["punainen","PU","#ef4444"],["vihreä","VI","#22c55e"],["sininen","SI","#2563eb"],
+   ["keltainen","KE","#facc15"],["valkoinen","VA","#f8fafc"],["harmaa","HA","#9ca3af"],
+   ["ruskea","RU","#92400e"],["violetti","VT","#8b5cf6"],["turkoosi","TU","#06b6d4"],
+   ["musta","MU","#020617"],["oranssi","OR","#f97316"],["vaaleanpunainen","VP","#f9a8d4"]
+ ]}
+};
+
+function badge(c){
+ return `<span class="badge"><span class="dot" style="background:${c[2]}"></span>${c[0]} (${c[1]})</span>`;
+}
+
+function calc(){
+ const p=profiles[document.getElementById("profile").value];
+ const n=parseInt(document.getElementById("fiber").value);
+ const out=document.getElementById("out");
+ if(isNaN(n)){out.innerHTML="Syötä kuitunumero.";return;}
+ if(n<1||n>144){out.innerHTML="<b>Virhe:</b> tämä versio tukee vain kuituja 1–144.";return;}
+ const tube=Math.floor((n-1)/12)+1;
+ const fiber=((n-1)%12)+1;
+ const tubeColor=p.colors[(tube-1)%12];
+ const fiberColor=p.colors[fiber-1];
+
+ let lines="";
+ for(let i=1;i<=12;i++){
+  const c=p.colors[i-1];
+  const num=(tube-1)*12+i;
+  lines+=`<div class="line ${i===fiber?'active':''}"><span>${i}. ${c[0]} (${c[1]})</span><span>kuitu ${num}</span></div>`;
+ }
+
+ out.innerHTML=`
+ <div class="small">${p.name}</div>
+ <div class="big">Kuitu ${n}</div>
+ <div class="row">
+   <div><p class="small">Putki</p><div>${tube}</div><div>${badge(tubeColor)}</div></div>
+   <div><p class="small">Kuitu putkessa</p><div>${fiber}/12</div><div>${badge(fiberColor)}</div></div>
+ </div>
+ <div class="table">${lines}</div>`;
+}
+</script>
+</body>
+</html>
